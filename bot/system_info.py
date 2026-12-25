@@ -48,8 +48,14 @@ def collect_metrics() -> dict:
 def format_status(metrics: dict, include_docker: bool = True) -> str:
     lines = [
         f"CPU: {metrics['cpu_percent']}% (load: {metrics['load_avg']})",
-        f"RAM: {metrics['mem_percent']}% ({metrics['mem_used_gb']}/{metrics['mem_total_gb']} GB)",
-        f"Disk /: {metrics['disk_percent']}% ({metrics['disk_used_gb']}/{metrics['disk_total_gb']} GB)",
+        (
+            f"RAM: {metrics['mem_percent']}% "
+            f"({metrics['mem_used_gb']}/{metrics['mem_total_gb']} GB)"
+        ),
+        (
+            f"Disk /: {metrics['disk_percent']}% "
+            f"({metrics['disk_used_gb']}/{metrics['disk_total_gb']} GB)"
+        ),
         f"Uptime: {metrics['uptime']}",
     ]
 
@@ -81,4 +87,7 @@ def get_recent_errors(lines: int = 40) -> str:
         except OSError:
             continue
 
-    return "Не удалось прочитать системные логи (journalctl или /var/log/syslog недоступны)."
+    return (
+        "Не удалось прочитать системные логи "
+        "(journalctl или /var/log/syslog недоступны)."
+    )
