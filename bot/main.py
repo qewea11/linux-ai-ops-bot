@@ -44,7 +44,7 @@ async def _alert_loop(bot: Bot, cfg: Config, storage: Storage) -> None:
                 await storage.log_event(None, "alert", text)
                 for chat_id in cfg.allowed_chat_ids:
                     await bot.send_message(chat_id, text)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             logger.warning("Alert loop error: %s", exc)
 
         await asyncio.sleep(cfg.check_interval_sec)

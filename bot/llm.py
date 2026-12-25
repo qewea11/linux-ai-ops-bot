@@ -28,14 +28,16 @@ async def ask_llm(cfg: Config, prompt: str) -> str | None:
     }
 
     try:
-        async with aiohttp.ClientSession(
-            timeout=aiohttp.ClientTimeout(total=30)
-        ) as session:
-            async with session.post(url, headers=headers, json=payload) as resp:
-                if resp.status != 200:
-                    body = await resp.text()
-                    return f"Ошибка LLM API ({resp.status}): {body[:300]}"
-                data = await resp.json()
-                return data["choices"][0]["message"]["content"].strip()
-    except Exception as exc:
+        async with (
+            aiohttp.ClientSession(
+                timeout=aiohttp.ClientTimeout(total=30)
+            ) as session,
+            session.post(url, headers=headers, json=payload) as resp,
+        ):
+            if resp.status != 200:
+                body = await resp.text()
+                return f"Ошибка LLM API ({resp.status}): {body[:300]}"
+            data = await resp.json()
+            return data["choices"][0]["message"]["content"].strip()
+    except (aiohttp.ClientError, TimeoutError, KeyError, IndexError, ValueError) as exc:
         return f"Не удалось обратиться к LLM API: {exc}"
